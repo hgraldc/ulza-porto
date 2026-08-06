@@ -30,8 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const offsetX = (Math.random() - 0.5) * 15;
         heart.style.marginLeft = offsetX + 'px';
         
-        // If cursor is currently over pink (cursor has on-pink class), make heart white
-        if (cursor.classList.contains('on-pink')) {
+        // Check if dynamically over a pink background
+        const overElement = document.elementFromPoint(x, y);
+        if (overElement && overElement.closest('.contact-box, .btn-tertiary')) {
             heart.style.color = '#ffffff';
             heart.style.opacity = '0.8';
         }
@@ -50,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cursor.style.top = e.clientY + 'px';
             
             const now = Date.now();
-            if (now - lastTrailTime > 60) {
+            if (now - lastTrailTime > 35) { // Increased frequency
                 createHeartTrail(e.clientX, e.clientY);
                 lastTrailTime = now;
             }
@@ -60,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Touch support for mobile scrolling
     document.addEventListener('touchmove', e => {
         const now = Date.now();
-        if (now - lastTrailTime > 60) {
+        if (now - lastTrailTime > 35) { // Increased frequency
             const touch = e.touches[0];
             createHeartTrail(touch.clientX, touch.clientY);
             lastTrailTime = now;
