@@ -57,6 +57,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Touch support for mobile scrolling
+    document.addEventListener('touchmove', e => {
+        const now = Date.now();
+        if (now - lastTrailTime > 60) {
+            const touch = e.touches[0];
+            createHeartTrail(touch.clientX, touch.clientY);
+            lastTrailTime = now;
+        }
+    }, { passive: true });
+
     const interactiveElements = document.querySelectorAll('a, button, input, textarea, .portfolio-card');
     interactiveElements.forEach(el => {
         el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
