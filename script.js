@@ -1,9 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Custom Cursor Logic
     const cursor = document.getElementById('cursor');
+    const lightbox = document.getElementById('project-modal');
     const pointerQuery = matchMedia('(pointer:fine)');
     
     const updateCursor = (e) => {
+        lightbox.classList.toggle('has-custom-cursor', e.matches);
         if (e.matches) {
             cursor.style.display = 'block';
             document.body.style.cursor = 'none';
@@ -21,8 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastTrailTime = 0;
     
     function createHeartTrail(x, y) {
-        const heart = document.createElement('i');
-        heart.className = 'bi bi-heart-fill cursor-trail-heart';
+        const heart = document.createElement('span');
+        heart.className = 'cursor-trail-heart';
+        heart.textContent = '♥\uFE0E';
+        heart.setAttribute('aria-hidden', 'true');
         heart.style.left = x + 'px';
         heart.style.top = y + 'px';
         
@@ -37,7 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
             heart.style.opacity = '0.8';
         }
         
-        document.body.appendChild(heart);
+        const trailContainer = lightbox.open ? lightbox : document.body;
+        trailContainer.appendChild(heart);
 
         // Remove element after animation completes
         setTimeout(() => {
@@ -87,19 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
             nav.classList.add('scrolled');
         } else {
             nav.classList.remove('scrolled');
-        }
-    });
-
-    // Automatic Progress Bars
-    const progressGroups = document.querySelectorAll('.progress-group');
-    progressGroups.forEach(group => {
-        const percentText = group.querySelector('.progress-label span:last-child').textContent;
-        const fillBar = group.querySelector('.progress-bar-fill');
-        if (fillBar && percentText) {
-            // Apply a small delay so the animation can be seen on load
-            setTimeout(() => {
-                fillBar.style.width = percentText;
-            }, 100);
         }
     });
 
@@ -195,35 +187,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
-});
 
-// Lightbox Logic
-const lightbox = document.getElementById('project-modal');
-const lightboxImg = document.getElementById('lightbox-img');
-const lightboxClose = document.getElementById('modal-close');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('modal-close');
+    const galleryImages = document.querySelectorAll('.card-img img, .results-grid-3 img, .results-grid-2 img');
 
-const galleryImages = document.querySelectorAll('.card-img img, .results-grid-3 img, .results-grid-2 img');
+    galleryImages.forEach(img => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'gallery-trigger';
+        button.setAttribute('aria-label', `Perbesar gambar: ${img.alt}`);
+        button.setAttribute('aria-haspopup', 'dialog');
+        img.before(button);
+        button.append(img);
 
-galleryImages.forEach(img => {
-    img.addEventListener('click', function() {
-        if (lightbox) {
-            lightbox.classList.add('active');
-            lightboxImg.src = this.src;
-        }
+        button.addEventListener('click', () => {
+            lightboxImg.src = img.currentSrc || img.src;
+            lightboxImg.alt = img.alt;
+            lightbox.showModal();
+            lightbox.appendChild(cursor);
+        });
+    });
+
+    lightboxClose.addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', event => {
+        if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener('close', () => {
+        if (lightbox.open) return;
+
+        document.body.prepend(cursor);
+        cursor.classList.remove('hover', 'on-pink');
+        lightbox.querySelectorAll('.cursor-trail-heart').forEach(heart => heart.remove());
     });
 });
-
-if (lightboxClose) {
-    lightboxClose.addEventListener('click', function() {
-        lightbox.classList.remove('active');
-    });
-}
-
-if (lightbox) {
-    lightbox.addEventListener('click', function(e) {
-        if (e.target !== lightboxImg) {
-            lightbox.classList.remove('active');
-        }
-    });
-}
 
