@@ -73,6 +73,11 @@ body {
   line-height: 1.6;
 }
 
+::selection {
+  background-color: var(--color-tertiary-container);
+  color: var(--color-on-surface);
+}
+
 /* Typography Utility Classes */
 .text-display-lg {
   font-family: 'Bricolage Grotesque', sans-serif;
